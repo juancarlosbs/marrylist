@@ -11,7 +11,7 @@ Replace the mock data with a real backend: gifts stored in Supabase, PIX contrib
 ## Decisions
 
 - **Database/API**: Supabase (Postgres). Reads go through the Supabase JS client with the anon key (RLS allows public `SELECT` only). All writes go through Next.js route handlers running on the server with the `service_role` key — no client-side writes, so RLS stays read-only.
-- **PIX**: AbacatePay. R$ 0,80 per received PIX, no monthly fee. Withdrawals R$ 0,80 each (first 20/month, R$ 2,50 after, R$ 3,50 minimum). Confirmation is automatic via webhook. Note: account signup likely requires CNPJ/MEI — confirm before implementation; fallback is a static BR Code QR with manual approval (out of scope for this spec).
+- **PIX**: AbacatePay. R$ 0,80 per received PIX, no monthly fee. Withdrawals R$ 0,80 each (first 20/month, R$ 2,50 after, R$ 3,50 minimum). Confirmation is automatic via webhook. The AbacatePay account will be opened under the couple's **CPF**, so withdrawals go straight to their personal (PF) bank account via a same-ownership CPF PIX key. If PF signup is rejected during production-mode document approval, fallback is a static BR Code QR with manual approval (out of scope for this spec).
 - **Admin auth**: single shared password (matches the login screen). Compared server-side against `ADMIN_PASSWORD` env var; on success a signed, httpOnly session cookie is set. Admin route handlers and `/noivos*` pages check the cookie. No Supabase Auth.
 - **Images**: Supabase Storage public bucket `gift-photos`; admin uploads via route handler.
 
