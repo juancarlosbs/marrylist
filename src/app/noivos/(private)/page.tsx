@@ -4,10 +4,12 @@ import {
   Gift as GiftIcon,
   PiggyBank,
   Plus,
+  Trash2,
 } from "lucide-react";
 import { brl } from "@/lib/gifts";
 import { fetchGifts } from "@/lib/data";
 import { ProgressBar } from "@/components/ui";
+import { deleteGift } from "./actions";
 
 export const dynamic = "force-dynamic";
 
@@ -47,33 +49,47 @@ export default async function DashboardPage() {
       <section className="flex flex-col gap-3">
         <h2 className="text-sm font-semibold">Presentes</h2>
         {gifts.map((g) => (
-          <Link
+          <div
             key={g.id}
-            href={`/presente/${g.id}`}
             className="flex items-center gap-3 rounded-2xl bg-[var(--surface)] p-3.5"
           >
-            <span className="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-full bg-[var(--accent-soft)] text-[var(--accent)]">
-              {g.type === "vaquinha" ? (
-                <PiggyBank className="h-5 w-5" />
-              ) : (
-                <GiftIcon className="h-5 w-5" />
-              )}
-            </span>
-            <span className="flex flex-1 flex-col gap-1">
-              <span className="text-sm font-semibold">{g.name}</span>
-              <span className="text-xs text-[var(--text-secondary)]">
-                {g.type === "vaquinha"
-                  ? `${brl(g.raised!)} de ${brl(g.goal!)} · ${g.contributions} contribuições`
-                  : g.reservedBy
-                    ? `Reservado por ${g.reservedBy}`
-                    : "Disponível"}
+            <Link
+              href={`/presente/${g.id}`}
+              className="flex flex-1 items-center gap-3"
+            >
+              <span className="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-full bg-[var(--accent-soft)] text-[var(--accent)]">
+                {g.type === "vaquinha" ? (
+                  <PiggyBank className="h-5 w-5" />
+                ) : (
+                  <GiftIcon className="h-5 w-5" />
+                )}
               </span>
-              {g.type === "vaquinha" && (
-                <ProgressBar raised={g.raised!} goal={g.goal!} />
-              )}
-            </span>
-            <ChevronRight className="h-[18px] w-[18px] shrink-0 text-[var(--text-secondary)]" />
-          </Link>
+              <span className="flex flex-1 flex-col gap-1">
+                <span className="text-sm font-semibold">{g.name}</span>
+                <span className="text-xs text-[var(--text-secondary)]">
+                  {g.type === "vaquinha"
+                    ? `${brl(g.raised!)} de ${brl(g.goal!)} · ${g.contributions} contribuições`
+                    : g.reservedBy
+                      ? `Reservado por ${g.reservedBy}`
+                      : "Disponível"}
+                </span>
+                {g.type === "vaquinha" && (
+                  <ProgressBar raised={g.raised!} goal={g.goal!} />
+                )}
+              </span>
+              <ChevronRight className="h-[18px] w-[18px] shrink-0 text-[var(--text-secondary)]" />
+            </Link>
+            <form action={deleteGift}>
+              <input type="hidden" name="giftId" value={g.id} />
+              <button
+                type="submit"
+                aria-label="Excluir presente"
+                className="text-[var(--text-secondary)]"
+              >
+                <Trash2 className="h-4 w-4" />
+              </button>
+            </form>
+          </div>
         ))}
       </section>
     </div>
