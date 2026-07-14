@@ -1,7 +1,10 @@
 import { notFound } from "next/navigation";
 import { Copy, Heart, QrCode, ShieldCheck } from "lucide-react";
-import { brl, gifts } from "@/lib/gifts";
+import { brl } from "@/lib/gifts";
+import { fetchGift } from "@/lib/data";
 import { BackNav, Button } from "@/components/ui";
+
+export const dynamic = "force-dynamic";
 
 export default async function PixPage({
   params,
@@ -9,8 +12,8 @@ export default async function PixPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const gift = gifts.find((g) => g.id === id && g.type === "vaquinha");
-  if (!gift) notFound();
+  const gift = await fetchGift(id);
+  if (!gift || gift.type !== "vaquinha") notFound();
 
   return (
     <div className="flex flex-col gap-5">

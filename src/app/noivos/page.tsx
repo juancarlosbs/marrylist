@@ -5,10 +5,14 @@ import {
   PiggyBank,
   Plus,
 } from "lucide-react";
-import { brl, gifts } from "@/lib/gifts";
+import { brl } from "@/lib/gifts";
+import { fetchGifts } from "@/lib/data";
 import { ProgressBar } from "@/components/ui";
 
-export default function DashboardPage() {
+export const dynamic = "force-dynamic";
+
+export default async function DashboardPage() {
+  const gifts = await fetchGifts();
   const raised = gifts.reduce((sum, g) => sum + (g.raised ?? 0), 0);
   const reserved = gifts.filter((g) => g.reservedBy).length;
   const items = gifts.filter((g) => g.type === "item").length;

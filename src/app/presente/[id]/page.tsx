@@ -1,8 +1,11 @@
 import { notFound } from "next/navigation";
 import { ExternalLink, Gift as GiftIcon, ShoppingBag } from "lucide-react";
-import { brl, gifts } from "@/lib/gifts";
+import { brl } from "@/lib/gifts";
+import { fetchGift } from "@/lib/data";
 import { BackNav, Button, Field, ProgressBar } from "@/components/ui";
 import { AmountPicker } from "./amount-picker";
+
+export const dynamic = "force-dynamic";
 
 export default async function GiftPage({
   params,
@@ -10,7 +13,7 @@ export default async function GiftPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const gift = gifts.find((g) => g.id === id);
+  const gift = await fetchGift(id);
   if (!gift) notFound();
 
   const isVaquinha = gift.type === "vaquinha";
@@ -19,12 +22,16 @@ export default async function GiftPage({
     <div className="flex flex-col gap-5">
       <BackNav title={isVaquinha ? "Vaquinha" : "Presente"} />
 
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={gift.image}
-        alt={gift.name}
-        className="h-[190px] w-full rounded-[20px] object-cover"
-      />
+      {gift.image ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={gift.image}
+          alt={gift.name}
+          className="h-[190px] w-full rounded-[20px] object-cover"
+        />
+      ) : (
+        <div className="h-[190px] w-full rounded-[20px] bg-[var(--accent-soft)]" />
+      )}
 
       <div className="flex flex-col gap-1.5">
         <h1 className="font-heading text-[26px]">{gift.name}</h1>
