@@ -1,19 +1,37 @@
 import { notFound } from "next/navigation";
-import { Copy, Heart, QrCode, ShieldCheck } from "lucide-react";
+import QRCode from "qrcode";
+import { Heart, ShieldCheck } from "lucide-react";
 import { brl } from "@/lib/gifts";
 import { fetchGift } from "@/lib/data";
+import { pixPayload } from "@/lib/pix";
 import { BackNav, Button } from "@/components/ui";
+import { confirmContribution } from "../actions";
+import { CopyButton } from "./copy-button";
 
 export const dynamic = "force-dynamic";
 
 export default async function PixPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ valor?: string; nome?: string; msg?: string }>;
 }) {
   const { id } = await params;
   const gift = await fetchGift(id);
   if (!gift || gift.type !== "vaquinha") notFound();
+
+  const { valor, nome, msg } = await searchParams;
+  const amountCents = Number(valor);
+  if (!Number.isInteger(amountCents) || amountCents <= 0 || !nome) notFound();
+
+  const payload = pixPayload({
+    key: process.env.PIX_KEY!,
+    name: process.env.PIX_RECEIVER_NAME!,
+    city: process.env.PIX_RECEIVER_CITY!,
+    amountCents,
+  });
+  const qrDataUrl = await QRCode.toDataURL(payload, { margin: 1, width: 360 });
 
   return (
     <div className="flex flex-col gap-5">
@@ -24,7 +42,9 @@ export default async function PixPage({
           <span className="text-xs text-[var(--text-secondary)]">
             Contribuição para {gift.name}
           </span>
-          <span className="font-heading text-[26px]">{brl(100, true)}</span>
+          <span className="font-heading text-[26px]">
+            {brl(amountCents / 100, true)}
+          </span>
         </div>
         <Heart className="h-[22px] w-[22px] text-[var(--accent)]" />
       </div>
@@ -33,8 +53,8 @@ export default async function PixPage({
         <span className="text-[13px] text-[var(--text-secondary)]">
           Escaneie o QR code no app do seu banco
         </span>
-        {/* ponytail: placeholder icon; render a real PIX QR when payments land */}
-        <QrCode className="h-[180px] w-[180px]" strokeWidth={1.5} />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={qrDataUrl} className="h-[180px] w-[180px]" alt="QR code PIX" />
         <div className="flex w-full items-center gap-3">
           <span className="h-px flex-1 bg-[var(--border)]" />
           <span className="text-[11px] text-[var(--text-secondary)]">
@@ -42,12 +62,7 @@ export default async function PixPage({
           </span>
           <span className="h-px flex-1 bg-[var(--border)]" />
         </div>
-        <button className="flex w-full items-center gap-2.5 rounded-xl bg-[var(--bg)] px-3.5 py-3">
-          <span className="flex-1 truncate text-left text-xs text-[var(--text-secondary)]">
-            00020126580014br.gov.bcb.pix0136a1b2...
-          </span>
-          <Copy className="h-[18px] w-[18px] shrink-0 text-[var(--accent)]" />
-        </button>
+        <CopyButton payload={payload} />
       </div>
 
       <div className="flex items-center justify-center gap-2.5">
@@ -57,7 +72,13 @@ export default async function PixPage({
         </span>
       </div>
 
-      <Button href="/obrigado">Já fiz o PIX</Button>
+      <form action={confirmContribution}>
+        <input type="hidden" name="giftId" value={gift.id} />
+        <input type="hidden" name="amountCents" value={amountCents} />
+        <input type="hidden" name="guestName" value={nome} />
+        <input type="hidden" name="message" value={msg ?? ""} />
+        <Button type="submit">Já fiz o PIX</Button>
+      </form>
     </div>
   );
 }

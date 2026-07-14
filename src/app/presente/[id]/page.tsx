@@ -3,7 +3,7 @@ import { ExternalLink, Gift as GiftIcon, ShoppingBag } from "lucide-react";
 import { brl } from "@/lib/gifts";
 import { fetchGift } from "@/lib/data";
 import { BackNav, Button, Field, ProgressBar } from "@/components/ui";
-import { AmountPicker } from "./amount-picker";
+import { ContributeForm } from "./contribute-form";
 
 export const dynamic = "force-dynamic";
 
@@ -70,7 +70,7 @@ export default async function GiftPage({
               </span>
             </div>
           </div>
-          <AmountPicker />
+          <ContributeForm giftId={gift.id} />
         </>
       ) : (
         <>
@@ -100,18 +100,16 @@ export default async function GiftPage({
               o mesmo presente.
             </p>
           </div>
+
+          <Field label="Seu nome" placeholder="Como devemos te chamar?" />
+          <Field
+            label="Mensagem para os noivos (opcional)"
+            placeholder="Deixe um recadinho carinhoso"
+          />
+
+          <Button href="/obrigado">Reservar este presente</Button>
         </>
       )}
-
-      <Field label="Seu nome" placeholder="Como devemos te chamar?" />
-      <Field
-        label="Mensagem para os noivos (opcional)"
-        placeholder="Deixe um recadinho carinhoso"
-      />
-
-      <Button href={isVaquinha ? `/presente/${gift.id}/pix` : "/obrigado"}>
-        {isVaquinha ? "Contribuir com PIX" : "Reservar este presente"}
-      </Button>
     </div>
   );
 }
