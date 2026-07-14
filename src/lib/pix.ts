@@ -32,10 +32,13 @@ export function pixPayload({
     tlv("52", "0000") +
     tlv("53", "986");
   if (amountCents) p += tlv("54", (amountCents / 100).toFixed(2));
+  // Bank apps decode the QR as UTF-8 bytes and EMV field lengths are byte
+  // counts, so strip accents before truncating (e.g. "João" -> "Joao").
+  const ascii = (s: string) => s.normalize("NFD").replace(/[^\x20-\x7e]/g, "");
   p +=
     tlv("58", "BR") +
-    tlv("59", name.slice(0, 25)) +
-    tlv("60", city.slice(0, 15)) +
+    tlv("59", ascii(name).slice(0, 25)) +
+    tlv("60", ascii(city).slice(0, 15)) +
     tlv("62", tlv("05", txid)) +
     "6304";
   return p + crc16(p);

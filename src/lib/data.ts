@@ -47,6 +47,7 @@ export async function fetchGift(id: string): Promise<Gift | null> {
     .select(SELECT)
     .eq("id", id)
     .maybeSingle();
+  if (error?.code === "22P02") return null; // invalid uuid -> treat as not found
   if (error) throw error;
   return data ? toGift(data as Row) : null;
 }

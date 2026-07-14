@@ -26,4 +26,16 @@ describe("pixPayload", () => {
     const p = pixPayload({ key: "a@b.com", name: "X", city: "Y", amountCents: 100 });
     expect(p.slice(-4)).toBe(crc16(p.slice(0, -4)));
   });
+
+  it("strips accents from name and city", () => {
+    const p = pixPayload({
+      key: "a@b.com",
+      name: "João e Conceição",
+      city: "São Paulo",
+      amountCents: 100,
+    });
+    expect(p).toContain("Joao e Conceicao");
+    expect(p).toContain("Sao Paulo");
+    expect(p.slice(-4)).toBe(crc16(p.slice(0, -4)));
+  });
 });
