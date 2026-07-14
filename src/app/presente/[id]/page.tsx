@@ -2,8 +2,9 @@ import { notFound } from "next/navigation";
 import { ExternalLink, Gift as GiftIcon, ShoppingBag } from "lucide-react";
 import { brl } from "@/lib/gifts";
 import { fetchGift } from "@/lib/data";
-import { BackNav, Button, Field, ProgressBar } from "@/components/ui";
+import { BackNav, ProgressBar } from "@/components/ui";
 import { ContributeForm } from "./contribute-form";
+import { ReserveForm } from "./reserve-form";
 
 export const dynamic = "force-dynamic";
 
@@ -101,13 +102,13 @@ export default async function GiftPage({
             </p>
           </div>
 
-          <Field label="Seu nome" placeholder="Como devemos te chamar?" />
-          <Field
-            label="Mensagem para os noivos (opcional)"
-            placeholder="Deixe um recadinho carinhoso"
-          />
-
-          <Button href="/obrigado">Reservar este presente</Button>
+          {gift.reservedBy ? (
+            <p className="text-sm text-[var(--text-secondary)]">
+              Reservado por {gift.reservedBy}
+            </p>
+          ) : (
+            <ReserveForm giftId={gift.id} />
+          )}
         </>
       )}
     </div>

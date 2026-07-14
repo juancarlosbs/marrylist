@@ -22,3 +22,24 @@ export async function confirmContribution(formData: FormData) {
   revalidatePath("/");
   redirect("/obrigado");
 }
+
+export async function reserveGift(
+  _prev: { error: string } | null,
+  formData: FormData
+) {
+  const giftId = String(formData.get("giftId") ?? "");
+  const guestName = String(formData.get("guestName") ?? "").trim();
+  const message = String(formData.get("message") ?? "").trim();
+  if (!giftId || !guestName) return { error: "Preencha seu nome." };
+  const { error } = await supabaseAdmin().from("reservations").insert({
+    gift_id: giftId,
+    guest_name: guestName,
+    message,
+  });
+  if (error?.code === "23505") {
+    return { error: "Esse presente acabou de ser reservado por outra pessoa." };
+  }
+  if (error) throw error;
+  revalidatePath("/");
+  redirect("/obrigado");
+}

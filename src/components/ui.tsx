@@ -34,16 +34,19 @@ export function Field({
   label,
   placeholder,
   type = "text",
+  name,
 }: {
   label: string;
   placeholder: string;
   type?: string;
+  name?: string;
 }) {
   return (
     <label className="flex flex-col gap-2">
       <span className="text-[13px] font-medium">{label}</span>
       <input
         type={type}
+        name={name}
         placeholder={placeholder}
         className="h-[50px] rounded-[14px] border border-[var(--border)] bg-[var(--surface)] px-4 text-sm placeholder:text-[var(--text-secondary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
       />
