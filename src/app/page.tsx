@@ -1,65 +1,99 @@
-import Image from "next/image";
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { brl, couple, gifts } from "@/lib/gifts";
+import { ProgressBar } from "@/components/ui";
+
+const filters = [
+  { key: "todos", label: "Todos" },
+  { key: "vaquinha", label: "Vaquinhas" },
+  { key: "item", label: "Itens" },
+] as const;
+
+type FilterKey = (typeof filters)[number]["key"];
 
 export default function Home() {
+  const [filter, setFilter] = useState<FilterKey>("todos");
+  const visible = gifts.filter((g) => filter === "todos" || g.type === filter);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+    <div className="flex flex-col gap-7 pt-8">
+      <header className="flex flex-col items-center gap-2.5 pt-6 text-center">
+        <span className="font-heading text-xl italic text-[var(--accent)]">
+          {couple.monogram}
+        </span>
+        <h1 className="font-heading text-[34px]">{couple.names}</h1>
+        <p className="text-[13px] tracking-[2px] text-[var(--text-secondary)]">
+          {couple.date}
+        </p>
+        <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
+          Sua presença é o nosso maior presente. Mas se quiser nos mimar,
+          escolha algo da lista com carinho.
+        </p>
+      </header>
+
+      <div className="flex gap-2">
+        {filters.map((f) => (
+          <button
+            key={f.key}
+            onClick={() => setFilter(f.key)}
+            className={
+              filter === f.key
+                ? "rounded-full bg-[var(--accent)] px-[18px] py-2 text-[13px] font-semibold text-white"
+                : "rounded-full border border-[var(--border)] bg-[var(--surface)] px-[18px] py-2 text-[13px] text-[var(--text-secondary)]"
+            }
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+            {f.label}
+          </button>
+        ))}
+      </div>
+
+      <ul className="grid grid-cols-2 gap-3">
+        {visible.map((g) => (
+          <li key={g.id}>
+            <Link
+              href={`/presente/${g.id}`}
+              className="flex h-full flex-col overflow-hidden rounded-[18px] bg-[var(--surface)] shadow-[0_2px_8px_rgba(62,50,46,0.08)]"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={g.image}
+                alt={g.name}
+                className="h-[110px] w-full object-cover"
+              />
+              <div className="flex flex-1 flex-col gap-2 p-3">
+                <span className="text-sm font-semibold leading-tight">
+                  {g.name}
+                </span>
+                {g.type === "vaquinha" ? (
+                  <>
+                    <ProgressBar raised={g.raised!} goal={g.goal!} />
+                    <span className="text-xs text-[var(--text-secondary)]">
+                      {brl(g.raised!)} de {brl(g.goal!)}
+                    </span>
+                  </>
+                ) : (
+                  <div className="flex items-center justify-between">
+                    <span className="text-[13px] font-semibold">
+                      {brl(g.price!)}
+                    </span>
+                    <span
+                      className={
+                        g.reservedBy
+                          ? "rounded-full bg-[var(--accent-soft)] px-2.5 py-1 text-[10px] font-semibold text-[var(--accent)]"
+                          : "rounded-full bg-[var(--sage-soft)] px-2.5 py-1 text-[10px] font-semibold text-[var(--sage-text)]"
+                      }
+                    >
+                      {g.reservedBy ? "Reservado" : "Disponível"}
+                    </span>
+                  </div>
+                )}
+              </div>
+            </Link>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
