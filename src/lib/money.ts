@@ -1,5 +1,9 @@
 export function parseAmountToCents(input: string): number {
-  return Math.round(Number(input.replace(",", ".")) * 100);
+  const hasThousandsSeparator = input.includes(".") && input.includes(",");
+  const normalized = hasThousandsSeparator
+    ? input.replace(/\./g, "").replace(",", ".")
+    : input.replace(",", ".");
+  return Math.round(Number(normalized) * 100);
 }
 
 export function formatAmountInput(reais: number): string {
