@@ -14,11 +14,11 @@ export default async function Home() {
           {couple.monogram}
         </span>
         <h1 className="font-heading text-[34px]">{couple.names}</h1>
-        <p className="text-[13px] tracking-[2px] text-[var(--text-secondary)]">
+        {/*<p className="text-[13px] tracking-[2px] text-[var(--text-secondary)]">
           {couple.date}
-        </p>
+        </p>*/}
         <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
-          Sua presença é o nosso maior presente. Mas se quiser nos mimar,
+          Se quiser nos mimar,
           escolha algo da lista com carinho.
         </p>
       </header>

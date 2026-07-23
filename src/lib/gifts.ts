@@ -13,8 +13,7 @@ export type Gift = {
 };
 
 export const couple = {
-  names: "Júlia & Marcos",
-  monogram: "J ♥ M",
+  names: "Marianna & Juan", monogram: "M ♥ J",
   date: "12 DE SETEMBRO DE 2026",
 };
 
