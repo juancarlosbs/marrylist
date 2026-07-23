@@ -11,7 +11,7 @@ type Row = {
   price_cents: number | null;
   store_url: string | null;
   contributions: { amount_cents: number }[];
-  reservations: { guest_name: string }[];
+  reservations: { guest_name: string } | null;
 };
 
 const SELECT = "*, contributions(amount_cents), reservations(guest_name)";
@@ -28,7 +28,7 @@ function toGift(r: Row): Gift {
     contributions: r.contributions.length,
     price: r.price_cents != null ? r.price_cents / 100 : undefined,
     storeUrl: r.store_url ?? undefined,
-    reservedBy: r.reservations[0]?.guest_name,
+    reservedBy: r.reservations?.guest_name,
   };
 }
 
