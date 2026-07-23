@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { isValidSession, SESSION_COOKIE } from "@/lib/session";
 import { supabaseAdmin } from "@/lib/supabase";
+import { parseAmountToCents } from "@/lib/money";
 
 async function assertAdmin() {
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
@@ -17,7 +18,7 @@ export async function createGift(formData: FormData) {
   await assertAdmin();
   const type = formData.get("type") === "vaquinha" ? "vaquinha" : "item";
   const name = String(formData.get("name") ?? "").trim();
-  const amount = Math.round(Number(String(formData.get("amount") ?? "0").replace(",", ".")) * 100);
+  const amount = parseAmountToCents(String(formData.get("amount") ?? "0"));
   if (!name || !(amount > 0)) throw new Error("Invalid gift");
 
   const admin = supabaseAdmin();
