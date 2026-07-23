@@ -59,12 +59,19 @@ export async function deleteGift(formData: FormData) {
 export async function updateGift(formData: FormData) {
   await assertAdmin();
   const giftId = String(formData.get("giftId") ?? "");
-  const type = formData.get("type") === "vaquinha" ? "vaquinha" : "item";
   const name = String(formData.get("name") ?? "").trim();
   const amount = parseAmountToCents(String(formData.get("amount") ?? "0"));
   if (!giftId || !name || !(amount > 0)) throw new Error("Invalid gift");
 
   const admin = supabaseAdmin();
+  const { data: existing, error: fetchError } = await admin
+    .from("gifts")
+    .select("type")
+    .eq("id", giftId)
+    .single();
+  if (fetchError) throw fetchError;
+  const type = existing.type;
+
   let image_url = String(formData.get("currentImageUrl") ?? "") || null;
   const photo = formData.get("photo") as File | null;
   if (photo && photo.size > 0) {
