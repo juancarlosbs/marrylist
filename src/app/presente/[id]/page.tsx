@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { ExternalLink, Gift as GiftIcon, ShoppingBag } from "lucide-react";
 import { brl } from "@/lib/gifts";
 import { fetchGift } from "@/lib/data";
-import { BackNav, ProgressBar } from "@/components/ui";
+import { BackNav, ProgressBar, StatusPill } from "@/components/ui";
 import { ContributeForm } from "./contribute-form";
 import { ReserveForm } from "./reserve-form";
 
@@ -41,15 +41,7 @@ export default async function GiftPage({
             <span className="font-semibold text-[var(--accent)]">
               {brl(gift.price!)}
             </span>
-            <span
-              className={
-                gift.reservedBy
-                  ? "rounded-full bg-[var(--accent-soft)] px-3 py-1 text-[11px] font-semibold text-[var(--accent)]"
-                  : "rounded-full bg-[var(--sage-soft)] px-3 py-1 text-[11px] font-semibold text-[var(--sage-text)]"
-              }
-            >
-              {gift.reservedBy ? "Reservado" : "Disponível"}
-            </span>
+            <StatusPill reserved={!!gift.reservedBy} />
           </div>
         )}
       </div>
