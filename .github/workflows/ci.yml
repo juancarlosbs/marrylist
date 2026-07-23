@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run lint
+
+      - name: Type check
+        if: hashFiles('tsconfig.json') != ''
+        run: npx tsc --noEmit
+
+      - name: Test
+        run: npm run test --if-present
+
+      # ponytail: no supabase/migrations dir yet (schema is a plain supabase/schema.sql dump).
+      # Runs automatically once migrations are added; never applies them.
+      - name: Lint Supabase migrations
+        if: hashFiles('supabase/migrations/**') != ''
+        run: npx supabase db lint
