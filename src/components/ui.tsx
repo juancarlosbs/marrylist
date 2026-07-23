@@ -84,3 +84,17 @@ export function ProgressBar({
     </div>
   );
 }
+
+export function StatusPill({ reserved }: { reserved: boolean }) {
+  return (
+    <span
+      className={
+        reserved
+          ? "rounded-full bg-[var(--accent-soft)] px-3 py-1 text-[11px] font-semibold text-[var(--accent)]"
+          : "rounded-full bg-[var(--sage-soft)] px-3 py-1 text-[11px] font-semibold text-[var(--sage-text)]"
+      }
+    >
+      {reserved ? "Reservado" : "Disponível"}
+    </span>
+  );
+}
