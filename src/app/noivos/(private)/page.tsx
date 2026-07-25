@@ -54,7 +54,7 @@ export default async function DashboardPage() {
             className="flex items-center gap-3 rounded-2xl bg-[var(--surface)] p-3.5"
           >
             <Link
-              href={`/presente/${g.id}`}
+              href={`/noivos/presente/${g.id}`}
               className="flex flex-1 items-center gap-3"
             >
               <span className="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-full bg-[var(--accent-soft)] text-[var(--accent)]">
