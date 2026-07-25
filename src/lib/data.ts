@@ -1,4 +1,4 @@
-import { supabasePublic } from "./supabase";
+import { supabaseAdmin } from "./supabase";
 import type { Gift } from "./gifts";
 
 type Row = {
@@ -33,7 +33,7 @@ function toGift(r: Row): Gift {
 }
 
 export async function fetchGifts(): Promise<Gift[]> {
-  const { data, error } = await supabasePublic()
+  const { data, error } = await supabaseAdmin()
     .from("gifts")
     .select(SELECT)
     .order("created_at");
@@ -42,7 +42,7 @@ export async function fetchGifts(): Promise<Gift[]> {
 }
 
 export async function fetchGift(id: string): Promise<Gift | null> {
-  const { data, error } = await supabasePublic()
+  const { data, error } = await supabaseAdmin()
     .from("gifts")
     .select(SELECT)
     .eq("id", id)
