@@ -1,12 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
 
-export function supabasePublic() {
-  return createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-  );
-}
-
 // Server-only: service role bypasses RLS. Never import in client components.
 export function supabaseAdmin() {
   return createClient(
