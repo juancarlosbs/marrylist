@@ -15,6 +15,7 @@ Behavioral guidelines to reduce common LLM coding mistakes. Merge with project-s
 
 - Commit messages must be a **single line**, following [Conventional Commits](https://www.conventionalcommits.org/): `type(scope): description` (e.g. `feat(auth): add login form`).
 - Branch names must follow [Conventional Branches](https://conventional-branch.github.io/): `type/description` (e.g. `feat/login-form`, `fix/date-parsing`).
+- **Always work in a dedicated git worktree** — never edit directly in the main working tree, since parallel agent sessions share it and collide. Create one per task before touching any file: use the agent's native worktree tool when available (e.g. Claude Code's `EnterWorktree`, which places it under `.claude/worktrees/`); otherwise `git worktree add .worktrees/<branch> -b type/description`. Remove the worktree after merging. `.worktrees/` is gitignored.
 
 ## 1. Think Before Coding
 
