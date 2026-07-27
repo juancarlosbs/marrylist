@@ -1,6 +1,6 @@
 #!/bin/sh
 set -e
 if [ -n "$SUPABASE_DB_URL" ]; then
-  npx supabase db push --db-url "$SUPABASE_DB_URL" --yes --debug
+  npx supabase db push --db-url "$SUPABASE_DB_URL" --yes
 fi
 npx next build

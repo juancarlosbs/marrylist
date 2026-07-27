@@ -38,7 +38,7 @@ jobs:
       - name: Test
         run: npm run test --if-present
 
-      # ponytail: Applies Supabase migrations to ephemeral Postgres to validate migration syntax/compatibility before merge.
+      # ponytail: Applies Supabase migrations to ephemeral Postgres to validate migration syntax/compatibility before merge. This Supabase CLI version refuses non-TLS Postgres and ignores sslmode; --debug forces its non-TLS fallback (scratch service has no TLS).
       - name: Apply Supabase migrations to scratch db
         if: hashFiles('supabase/migrations/**') != ''
-        run: npx supabase db push --db-url "postgresql://postgres:postgres@localhost:54322/postgres" --yes
+        run: npx supabase db push --db-url "postgresql://postgres:postgres@localhost:54322/postgres" --yes --debug
