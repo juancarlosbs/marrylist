@@ -25,3 +25,18 @@ export function brl(value: number, cents = false) {
     maximumFractionDigits: cents ? 2 : 0,
   });
 }
+
+export type Donor = {
+  name: string;
+  message: string;
+  date: string;
+  amount?: number;
+};
+
+export function formatDonorDate(iso: string): string {
+  return new Date(iso).toLocaleDateString("pt-BR", {
+    day: "numeric",
+    month: "long",
+    timeZone: "UTC",
+  });
+}
