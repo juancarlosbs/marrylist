@@ -77,6 +77,7 @@ export default async function PixPage({
         <input type="hidden" name="amountCents" value={amountCents} />
         <input type="hidden" name="guestName" value={nome} />
         <input type="hidden" name="message" value={msg ?? ""} />
+        <input type="hidden" name="token" value={crypto.randomUUID()} />
         <Button type="submit">Já fiz o PIX</Button>
       </form>
     </div>
