@@ -31,10 +31,12 @@ create table reservations (
   created_at timestamptz not null default now()
 );
 
+-- RLS is enabled with no policies: every table is fully deny-by-default for
+-- the anon/authenticated roles. The app never talks to Supabase from the
+-- browser — all reads and writes go through Next.js server code using the
+-- service role key, which bypasses RLS. This keeps guest names/messages and
+-- full table contents from being readable via a direct REST call using the
+-- public anon key.
 alter table gifts enable row level security;
 alter table contributions enable row level security;
 alter table reservations enable row level security;
-
-create policy "public read gifts" on gifts for select using (true);
-create policy "public read contributions" on contributions for select using (true);
-create policy "public read reservations" on reservations for select using (true);

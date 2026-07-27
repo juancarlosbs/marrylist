@@ -1,5 +1,5 @@
-import { supabasePublic } from "./supabase";
-import type { Gift } from "./gifts";
+import { supabaseAdmin } from "./supabase";
+import { formatDonorDate, type Donor, type Gift } from "./gifts";
 
 type Row = {
   id: string;
@@ -10,11 +10,17 @@ type Row = {
   goal_cents: number | null;
   price_cents: number | null;
   store_url: string | null;
-  contributions: { amount_cents: number }[];
-  reservations: { guest_name: string } | null;
+  contributions: {
+    guest_name: string;
+    message: string;
+    amount_cents: number;
+    created_at: string;
+  }[];
+  reservations: { guest_name: string; message: string; created_at: string } | null;
 };
 
-const SELECT = "*, contributions(amount_cents), reservations(guest_name)";
+const SELECT =
+  "*, contributions(guest_name, message, amount_cents, created_at), reservations(guest_name, message, created_at)";
 
 function toGift(r: Row): Gift {
   return {
@@ -32,8 +38,28 @@ function toGift(r: Row): Gift {
   };
 }
 
+function toDonors(r: Row): Donor[] {
+  if (r.type === "vaquinha") {
+    return r.contributions.map((c) => ({
+      name: c.guest_name,
+      message: c.message,
+      date: formatDonorDate(c.created_at),
+      amount: c.amount_cents / 100,
+    }));
+  }
+  return r.reservations
+    ? [
+        {
+          name: r.reservations.guest_name,
+          message: r.reservations.message,
+          date: formatDonorDate(r.reservations.created_at),
+        },
+      ]
+    : [];
+}
+
 export async function fetchGifts(): Promise<Gift[]> {
-  const { data, error } = await supabasePublic()
+  const { data, error } = await supabaseAdmin()
     .from("gifts")
     .select(SELECT)
     .order("created_at");
@@ -42,7 +68,7 @@ export async function fetchGifts(): Promise<Gift[]> {
 }
 
 export async function fetchGift(id: string): Promise<Gift | null> {
-  const { data, error } = await supabasePublic()
+  const { data, error } = await supabaseAdmin()
     .from("gifts")
     .select(SELECT)
     .eq("id", id)
@@ -50,4 +76,19 @@ export async function fetchGift(id: string): Promise<Gift | null> {
   if (error?.code === "22P02") return null; // invalid uuid -> treat as not found
   if (error) throw error;
   return data ? toGift(data as Row) : null;
+}
+
+export async function fetchGiftWithDonors(
+  id: string
+): Promise<{ gift: Gift; donors: Donor[] } | null> {
+  const { data, error } = await supabaseAdmin()
+    .from("gifts")
+    .select(SELECT)
+    .eq("id", id)
+    .maybeSingle();
+  if (error?.code === "22P02") return null;
+  if (error) throw error;
+  if (!data) return null;
+  const row = data as Row;
+  return { gift: toGift(row), donors: toDonors(row) };
 }
