@@ -53,7 +53,7 @@ npx next build
 
 ### Existing CI
 
-The PR workflow's `Lint Supabase migrations` step (`npx supabase db lint`) starts running automatically once `supabase/migrations/` exists. No CI changes needed.
+The PR workflow's placeholder `Lint Supabase migrations` step (`npx supabase db lint`) is replaced: `db lint` needs a running local Supabase stack, which CI doesn't have. Instead, CI applies the migrations to a scratch Postgres service container with the same `supabase db push --db-url` command production uses, catching broken SQL before merge.
 
 ## Error handling
 
