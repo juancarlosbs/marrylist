@@ -38,8 +38,7 @@ jobs:
       - name: Test
         run: npm run test --if-present
 
-      # ponytail: no supabase/migrations dir yet (schema is a plain supabase/schema.sql dump).
-      # Runs automatically once migrations are added; never applies them.
+      # ponytail: Applies Supabase migrations to ephemeral Postgres to validate migration syntax/compatibility before merge.
       - name: Apply Supabase migrations to scratch db
         if: hashFiles('supabase/migrations/**') != ''
         run: npx supabase db push --db-url "postgresql://postgres:postgres@localhost:54322/postgres" --yes
