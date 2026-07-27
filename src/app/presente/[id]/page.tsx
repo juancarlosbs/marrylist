@@ -107,7 +107,7 @@ export default async function GiftPage({
               Reservado por {gift.reservedBy}
             </p>
           ) : (
-            <ReserveForm giftId={gift.id} />
+            <ReserveForm giftId={gift.id} token={crypto.randomUUID()} />
           )}
         </>
       )}

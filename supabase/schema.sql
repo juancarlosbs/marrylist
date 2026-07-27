@@ -18,6 +18,7 @@ create table contributions (
   guest_name text not null,
   message text not null default '',
   amount_cents integer not null check (amount_cents > 0),
+  client_token uuid not null unique,
   created_at timestamptz not null default now()
 );
 
@@ -26,6 +27,7 @@ create table reservations (
   gift_id uuid not null unique references gifts(id) on delete cascade,
   guest_name text not null,
   message text not null default '',
+  client_token uuid not null default gen_random_uuid(),
   created_at timestamptz not null default now()
 );
 

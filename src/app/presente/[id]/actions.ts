@@ -9,7 +9,8 @@ export async function confirmContribution(formData: FormData) {
   const amountCents = Number(formData.get("amountCents"));
   const guestName = String(formData.get("guestName") ?? "").trim();
   const message = String(formData.get("message") ?? "").trim();
-  if (!giftId || !guestName || !Number.isInteger(amountCents) || amountCents <= 0) {
+  const token = String(formData.get("token") ?? "");
+  if (!giftId || !guestName || !token || !Number.isInteger(amountCents) || amountCents <= 0) {
     throw new Error("Invalid contribution");
   }
   const { error } = await supabaseAdmin().from("contributions").insert({
@@ -17,8 +18,10 @@ export async function confirmContribution(formData: FormData) {
     guest_name: guestName,
     message,
     amount_cents: amountCents,
+    client_token: token,
   });
-  if (error) throw error;
+  // 23505 = duplicate token: this contribution is already recorded (double submit)
+  if (error && error.code !== "23505") throw error;
   revalidatePath("/");
   redirect("/obrigado");
 }
@@ -30,16 +33,31 @@ export async function reserveGift(
   const giftId = String(formData.get("giftId") ?? "");
   const guestName = String(formData.get("guestName") ?? "").trim();
   const message = String(formData.get("message") ?? "").trim();
-  if (!giftId || !guestName) return { error: "Preencha seu nome." };
-  const { error } = await supabaseAdmin().from("reservations").insert({
+  const token = String(formData.get("token") ?? "");
+  if (!giftId || !guestName || !token) return { error: "Preencha seu nome." };
+  const db = supabaseAdmin();
+  const { error } = await db.from("reservations").insert({
     gift_id: giftId,
     guest_name: guestName,
     message,
+    client_token: token,
   });
   if (error?.code === "23505") {
-    return { error: "Esse presente acabou de ser reservado por outra pessoa." };
+    // Gift already reserved: same token means this guest double-submitted,
+    // so treat it as success; otherwise someone else got there first.
+    const { data } = await db
+      .from("reservations")
+      .select("client_token")
+      .eq("gift_id", giftId)
+      .single();
+    if (data?.client_token !== token) {
+      return {
+        error: "Esse presente acabou de ser reservado por outra pessoa.",
+      };
+    }
+  } else if (error) {
+    throw error;
   }
-  if (error) throw error;
   revalidatePath("/");
   redirect("/obrigado");
 }
